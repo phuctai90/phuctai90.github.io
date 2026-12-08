@@ -2495,14 +2495,15 @@ function viTriMenu(t){
   return null;
 }
 tab='home';
-/* Intro mở màn: chạy một lần mỗi khi mở app, chạm để bỏ qua */
-(function(){
+/* Intro mở màn: chạy khi mở app và khi quay lại app sau ≥5 phút để ở nền (app cài trên điện thoại thường không tải lại trang); chạm để bỏ qua */
+function hienIntro(){
+  if(document.querySelector('.intro'))return;
   var d=document.createElement('div');d.className='intro';
   /* 3 kiểu ngẫu nhiên: câu nói / top 5 SR % doanh thu / top 5 SR tủ mở mới (tháng liền trước, lưu từ lần tải số liệu trước) */
   var IN=null;try{IN=JSON.parse(localStorage.getItem('hcm1_intro')||'null');}catch(e){}
   var kieu=['cau'];if(IN&&IN.dt&&IN.dt.length)kieu.push('dt');if(IN&&IN.tu&&IN.tu.length)kieu.push('tu');
   var k=kieu[Math.floor(Math.random()*kieu.length)],giua,lau=3600;
-  if(k==='cau')giua='<q>'+esc(CAU_HOM)+'</q>';
+  if(k==='cau')giua='<q>'+esc(CAU_NOI[Math.floor(Math.random()*CAU_NOI.length)])+'</q>';
   else{
     var L=k==='dt'?IN.dt:IN.tu;lau=6500;
     giua='<div class="in-top"><h3>'+(k==='dt'?'Top 5 SR % doanh thu thực đạt ':'Top 5 SR mở mới tủ hấp ')+esc(IN.thang)+'</h3><ol>'+
@@ -2513,6 +2514,13 @@ tab='home';
   function dong(){if(!d.parentNode)return;d.classList.add('het');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},450);}
   d.onclick=dong;setTimeout(dong,lau);
   document.body.appendChild(d);
+}
+hienIntro();
+(function(){var an=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){an=Date.now();return;}
+    if(an&&Date.now()-an>=5*60*1000)hienIntro();
+    an=0;});
 })();
 function vHome(){
   var h='<div class="buoc"><h2>7 bước bán hàng</h2><p class="note">Mỗi điểm bán, đủ 7 bước. Làm đúng thứ tự, không bỏ bước.</p><ol>';
