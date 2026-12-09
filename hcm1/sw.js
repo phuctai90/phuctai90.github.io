@@ -1,6 +1,6 @@
 /* Bộ nhớ đệm khung app: có mạng thì luôn lấy bản mới nhất, mất mạng thì dùng bản đã lưu.
    Số liệu không đi qua đây (app tự lưu số liệu trên máy sau mỗi lần tải). */
-var BAN = 'hcm1-v43';
+var BAN = 'hcm1-v44';
 var KHUNG = ['./', './index.html', './cauhinh.js', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png',
              './logo-tron.png', './logo-full.png'];

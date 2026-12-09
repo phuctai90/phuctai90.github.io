@@ -3408,106 +3408,96 @@ render=function(){_render20();gomGiaiThich();};
 .km-chip small{opacity:.6}.km-thieu{color:var(--red);font-weight:600}.km-gan{color:var(--amber);font-weight:600}
 </style>
 <script>
-/* ================= 21. CTKM: tab chương trình khuyến mại tích luỹ =================
-   D.ctkm[i].r: [ti, mã KH, tên, loại ĐB, 'DS'|'MOI', KPI tr, DT tr, số SKU, mức mục tiêu, mức đạt, gói] */
+/* ================= 21. CTKM: Thọ Phát Shop Tết 2027 (tích luỹ 3 tháng 12/2026 – 02/2027) =================
+   D.ctkm[0].r: [ti, mã KH, tên, loại ĐB, phân loại, CT10, CT20, CT30 (tr), DT luỹ kế tr, DT tháng này tr, mức đạt -1..2, thưởng nghìn, mức dự phóng] */
 (function(){
   var i=MENU.length;MENU.forEach(function(m,j){if(m.k==='si')i=j+1;});
-  MENU.splice(i,0,{k:'km',ten:'CTKM',lon:[{tabs:[['km1','CTKM Tích Lũy T11']]}]});
+  MENU.splice(i,0,{k:'km',ten:'CTKM',lon:[{tabs:[['km1','Shop Tết 2027']]}]});
   IC_MENU.km='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8c-2-3-6-3-6 0M12 8c2-3 6-3 6 0';
   NHOM_MENU.km='CHƯƠNG TRÌNH';
 })();
-F.kmL='';
+F.kmL='';F.kmPL='';F.kmGom={};
 var _slicer21=slicer;
 slicer=function(){
   if(tab!=='km1')return _slicer21();
-  return '<div class="slc nho"><button class="on" data-t="km1">CTKM Tích Lũy T11</button></div>';
+  return '<div class="slc nho"><button class="on" data-t="km1">Thọ Phát Shop Tết 2027</button></div>';
 };
-F.kmSku={};F.kmGom={};
-function nutSku(x,n){return '<button class="lnk km-sku" data-kmsku="'+esc(x[1])+'">thiếu '+n+' SKU '+(F.kmSku[x[1]]?'▴':'▾')+'</button>';}
-function skuThieu(x,C){                     /* x[11]: bit i = đã mua SKU thứ i */
-  if(x[11]===undefined)return 'Cập nhật Apps Script (TangToc.gs mới) rồi Tính lại để xem SKU còn thiếu.';
-  var ten=C.skuTen||C.sku,L=[];C.sku.forEach(function(s,i){if(!(x[11]&(1<<i)))L.push('<span class="km-chip">'+esc(ten[i])+' <small>'+esc(s)+'</small></span>');});
-  return '<b>Chưa mua:</b> '+L.join('');
+var KM_MUC=['+10%','+20%','+30%'];
+function kmThieu(x){                         /* còn thiếu để lên mức kế tiếp */
+  if(x[10]>=2)return '<span class="km-ok">Đã đạt mức cao nhất</span>';
+  var m=x[10]+1,can=x[5+m]-x[8],p=x[8]/x[5+m];
+  return '<span class="'+(p>=.7?'km-gan':'km-thieu')+'">thiếu '+fmt(can,1)+' tr → '+KM_MUC[m]+'</span>';
 }
-function kmKQ(x,C){
-  if(x[9]>=0)return '<span class="km-ok">Đạt mức '+(x[9]+1)+' · '+x[10]+' gói</span>';
-  if(x[4]==='DS'){
-    if(!x[5])return '<span class="km-gan">Chưa rõ KPI</span>';
-    var can=C.muc[x[8]][1],t=[];
-    if(x[6]<x[5])t.push('thiếu '+fmt(x[5]-x[6],1)+' tr');
-    if(x[7]<can)t.push(nutSku(x,can-x[7]));
-    return '<span class="'+(x[6]>=x[5]*.7?'km-gan':'km-thieu')+'">'+t.join(', ')+'</span>';
-  }
-  var m=C.muc[C.muc.length-1],t=[];                   /* CH mới: còn bao nhiêu để vào mức thấp nhất */
-  if(x[6]<m[0]/1e6)t.push('thiếu '+fmt(m[0]/1e6-x[6],1)+' tr');
-  if(x[7]<m[1])t.push(nutSku(x,m[1]-x[7]));
-  return '<span class="'+(x[6]>=m[0]/1e6*.7?'km-gan':'km-thieu')+'">'+(t.join(', ')||'Chưa đạt')+'</span>';
-}
+function kmThuong(x){return x[11]?fmt(x[11])+'k':'–';}
 function vCTKM(){
   var C=(D.ctkm||[])[0];
-  if(!C)return '<section class="sec"><h2>CTKM Tích Lũy T11</h2><p class="note">Chưa có số liệu. Dán TangToc.gs mới rồi chọn "Tính lại" trên Sheet (chỉ tính khi tháng theo dõi là 11/2026).'+
+  if(!C)return '<section class="sec"><h2>Thọ Phát Shop Tết 2027</h2><p class="note">Chưa có số liệu. Dán TangToc.gs mới rồi chọn "Tính lại" trên Sheet (chỉ tính khi tháng theo dõi là 12/2026 – 02/2027).'+
     (D.ctkmLoi?' Lỗi: '+esc(D.ctkmLoi):'')+'</p></section>';
   var chon={};tuyenLoc().forEach(function(t){chon[viTri(t)]=1;});
   var R=C.r.filter(function(x){return chon[x[0]];});
-  var DS=R.filter(function(x){return x[4]==='DS';}),MOI=R.filter(function(x){return x[4]==='MOI';});
-  function dat(L){return L.filter(function(x){return x[9]>=0;});}
-  function qua(L){return L.reduce(function(a,x){return a+x[10];},0);}
-  var h='<section class="sec"><h2>'+esc(C.ten)+'</h2><p class="note">Thông báo số '+esc(C.so)+', áp dụng '+esc(C.tu)+' – '+esc(C.den)+'. Quà: '+esc(C.qua)+'. '+
-    'Doanh thu tính trên toàn bộ sản phẩm của cửa hàng trong tháng (đơn hoàn thành trên DMS). Số SKU đếm trong 10 SKU của chương trình (cùng danh sách SPTT T11). '+
-    'Cửa hàng trong danh sách: mức theo KPI riêng, đạt khi DT ≥ KPI và đủ SKU của mức đó. Cửa hàng tạo mới trong tháng: mức theo DT thực tế và số SKU. '+
-    'Màu cam: đã đạt từ 70% doanh thu cần.</p>';
+  var td=C.ngay[0]/C.ngay[1];
+  function dat(L){return L.filter(function(x){return x[10]>=0;});}
+  function tong(L,i){return L.reduce(function(a,x){return a+x[i];},0);}
+  var h='<section class="sec"><h2>'+esc(C.ten)+'</h2><p class="note">TB '+esc(C.so)+', áp dụng '+esc(C.tu)+' – '+esc(C.den)+'. '+
+    'Chỉ tiêu là <b>tổng 3 tháng</b> theo bộ chỉ tiêu từng KH (có trong MCP đến hết 11/2026). Doanh thu đơn hoàn thành DMS, <b>không tính bánh chưng, cơm nắm</b>. '+
+    'Mỗi KH nhận 1 mức cao nhất, trả bằng sản phẩm. Tiến độ thời gian: '+C.ngay[0]+'/'+C.ngay[1]+' ngày ('+pc(td)+'). '+
+    'Dự phóng = DT luỹ kế chia số ngày đã qua × '+C.ngay[1]+'. Màu cam: đạt từ 70% mức kế tiếp.</p>';
   h+='<div class="km-muc">';
-  C.muc.forEach(function(m,i){h+='<div><b>Mức '+(i+1)+' · '+m[2]+' gói</b>KPI/DT ≥ '+fmt(m[0]/1e6)+' tr · ≥ '+m[1]+' SKU</div>';});
+  [['VIP','1% DT DMS'],['A',C.thuong.A],['B',C.thuong.B],['C, D',C.thuong.C]].forEach(function(m){
+    h+='<div><b>'+m[0]+'</b>'+(typeof m[1]==='string'?m[1]:m[1].map(function(v,i){return KM_MUC[i]+': '+v+'k';}).join(' · '))+'</div>';});
   h+='</div><div class="stats" style="margin:0 0 14px">'+
-    stat(fmt(DS.length),'CH trong danh sách')+stat(fmt(dat(DS).length)+' · '+pc(chia(dat(DS).length,DS.length)),'CH danh sách đã đạt')+
-    stat(fmt(MOI.length),'CH mới mở tháng này')+stat(fmt(dat(MOI).length),'CH mới đã đạt')+stat(fmt(qua(R)),'Gói quà dự kiến')+'</div>';
+    stat(fmt(R.length),'KH tham gia')+stat(fmt(dat(R).length)+' · '+pc(chia(dat(R).length,R.length)),'Đã đạt (≥ +10%)')+
+    stat(fmt(R.filter(function(x){return x[12]>=0;}).length),'Dự phóng đạt')+
+    stat(pc(chia(tong(R,8),tong(R,5))),'DT luỹ kế / CT +10%')+stat(fmt(tong(R,11)/1000,1)+' tr','Thưởng đã đạt')+'</div>';
   /* theo đại lý → route */
   var G={},NP={};R.forEach(function(x){(G[x[0]]=G[x[0]]||[]).push(x);var n=(D.tuyen[x[0]]||{}).npp||'';(NP[n]=NP[n]||[]).push(x);});
   function dongR(ten1,ten2,L,cls,attr){
-    var ds=L.filter(function(x){return x[4]==='DS';}),mo=L.filter(function(x){return x[4]==='MOI';});
-    var gan=ds.filter(function(x){return x[9]<0&&x[5]&&x[6]>=x[5]*.7;}).length;
-    return '<tr class="'+cls+'"'+(attr||'')+'><td class="l stk">'+ten1+'</td><td class="l">'+ten2+'</td><td><b>'+ds.length+'</b></td><td class="km-ok">'+dat(ds).length+
-      '</td><td>'+(gan||'–')+'</td><td>'+(mo.length||'–')+'</td><td>'+(dat(mo).length||'–')+'</td><td><b>'+qua(L)+'</b></td></tr>';
+    var p=chia(tong(L,8),tong(L,5)),dp=L.filter(function(x){return x[12]>=0;}).length;
+    return '<tr class="'+cls+'"'+(attr||'')+'><td class="l stk">'+ten1+'</td><td class="l">'+ten2+'</td><td><b>'+L.length+'</b></td><td>'+fmt(tong(L,5))+'</td><td>'+fmt(tong(L,8),1)+
+      '</td><td style="color:'+(p>=td?'var(--green)':p>=td*.8?'var(--amber)':'var(--red)')+'"><b>'+pc(p)+'</b></td><td class="km-ok">'+dat(L).length+'</td><td>'+dp+'</td><td><b>'+fmt(tong(L,11)/1000,1)+'</b></td></tr>';
   }
   h+='<h3 style="font-size:14px;margin:10px 0 6px">Theo Đại lý · Route · NV · chạm vào route để lọc</h3><div class="scroll"><table class="tbl"><thead><tr>'+
-    '<th class="l stk">Đại lý</th><th class="l">Route · NV</th><th>CH chạy (DS)</th><th>DS đạt</th><th>DS gần đạt</th><th>CH mới T'+(+D.thang.slice(5))+'</th><th>Mới đạt</th><th>Gói quà</th></tr></thead><tbody>';
+    '<th class="l stk">Đại lý</th><th class="l">Route · NV</th><th>Số KH</th><th>CT +10% (tr)</th><th>DT luỹ kế</th><th>% CT</th><th>Đã đạt</th><th>Dự phóng đạt</th><th>Thưởng (tr)</th></tr></thead><tbody>';
   Object.keys(NP).sort(function(a,b){return NP[b].length-NP[a].length;}).forEach(function(n){
     var mo=!F.kmGom[n];
     h+=dongR('<button class="gom" data-kmgom="'+esc(n)+'" title="'+(mo?'Thu gọn':'Bung ra')+'">'+(mo?'−':'+')+'</button><b>'+esc(n)+'</b>','',NP[n],'grp');
     if(!mo)return;
-    var ti=Object.keys(G).filter(function(k){return ((D.tuyen[k]||{}).npp||'')===n;}).sort(function(a,b){return ((D.tuyen[a]||{}).tuyen||'')<((D.tuyen[b]||{}).tuyen||'')?-1:1;});
-    ti.forEach(function(k){var t=D.tuyen[k]||{};
-      h+=dongR('',esc((t.tuyen||'').slice(-4))+' · '+esc(t.nv||''),G[k],'',' data-kmt="'+esc(t.tuyen||'')+'" style="cursor:pointer"');});
+    Object.keys(G).filter(function(k){return ((D.tuyen[k]||{}).npp||'')===n;}).sort(function(a,b){return ((D.tuyen[a]||{}).tuyen||'')<((D.tuyen[b]||{}).tuyen||'')?-1:1;})
+      .forEach(function(k){var t=D.tuyen[k]||{};
+        h+=dongR('',esc((t.tuyen||'').slice(-4))+' · '+esc(t.nv||''),G[k],'',' data-kmt="'+esc(t.tuyen||'')+'" style="cursor:pointer"');});
   });
-  h+=dongR('Tổng','',R,'tot');
-  h+='</tbody></table></div>';
+  h+=dongR('Tổng','',R,'tot')+'</tbody></table></div>';
   /* danh sách cửa hàng */
-  var LOC=[['','Tất cả',R.length],['DS','Trong danh sách',DS.length],['MOI','Mới mở',MOI.length],['dat','Đã đạt',dat(R).length],['chua','Chưa đạt',R.length-dat(R).length]];
+  var PL=['VIP','A','B','C','D'],R2=R.filter(function(x){return !F.kmPL||x[4]===F.kmPL;});
+  var LOC=[['','Tất cả',R2.length],['dat','Đã đạt',dat(R2).length],['dp','Chưa đạt · dự phóng đạt',R2.filter(function(x){return x[10]<0&&x[12]>=0;}).length],
+           ['nguy','Dự phóng không đạt',R2.filter(function(x){return x[12]<0;}).length]];
   h+='<h3 style="font-size:14px;margin:18px 0 6px">Danh sách cửa hàng</h3><div class="hop" style="margin-bottom:10px"><div class="hang"><div class="nhan">Xem</div><div class="oloc">';
   LOC.forEach(function(o){h+='<button class="chip'+(F.kmL===o[0]?' on':'')+'" data-kml="'+o[0]+'">'+o[1]+'<b>'+o[2]+'</b></button>';});
+  h+='</div></div><div class="hang"><div class="nhan">Phân loại</div><div class="oloc"><button class="chip'+(!F.kmPL?' on':'')+'" data-kmpl="">Tất cả</button>';
+  PL.forEach(function(p){h+='<button class="chip'+(F.kmPL===p?' on':'')+'" data-kmpl="'+p+'">'+p+'<b>'+R.filter(function(x){return x[4]===p;}).length+'</b></button>';});
   h+='</div></div></div>';
-  var L=R.filter(function(x){return !F.kmL||(F.kmL==='DS'||F.kmL==='MOI'?x[4]===F.kmL:F.kmL==='dat'?x[9]>=0:x[9]<0);})
-    .sort(function(a,b){return (b[9]>=0)-(a[9]>=0)||(b[5]?b[6]/b[5]:0)-(a[5]?a[6]/a[5]:0)||b[6]-a[6];});
-  h+='<div class="scroll"><table class="tbl"><thead><tr><th class="l stk">Cửa hàng</th><th class="l">Nhóm</th><th>KPI (tr)</th><th>DT (tr)</th><th>% KPI</th>'+
-    '<th>SKU</th><th class="l">Kết quả</th><th class="l">Route · NV</th></tr></thead><tbody>';
+  var L=R2.filter(function(x){return !F.kmL||(F.kmL==='dat'?x[10]>=0:F.kmL==='dp'?x[10]<0&&x[12]>=0:x[12]<0);})
+    .sort(function(a,b){return b[10]-a[10]||b[8]/b[5]-a[8]/a[5];});
+  h+='<div class="scroll"><table class="tbl"><thead><tr><th class="l stk">Cửa hàng</th><th>PL</th><th>CT +10 / +20 / +30 (tr)</th><th>DT luỹ kế</th><th>Tháng này</th><th>% CT +10%</th>'+
+    '<th>Mức đạt</th><th>Thưởng</th><th class="l">Còn thiếu</th><th>Dự phóng</th><th class="l">Route · NV</th></tr></thead><tbody>';
   L.forEach(function(x){
-    var t=D.tuyen[x[0]]||{},p=x[5]?x[6]/x[5]:NaN,can=x[8]>=0?C.muc[x[8]][1]:(x[4]==='MOI'?C.muc[C.muc.length-1][1]:0);
-    var mau2=x[9]>=0?'var(--green)':(p>=.7?'var(--amber)':'var(--red)');
-    h+='<tr><td class="l stk"><b>'+esc(x[2])+'</b><br><span style="font-size:12px">'+esc(x[1])+' · '+esc(x[3])+'</span></td><td class="l">'+(x[4]==='DS'?'Danh sách':'Mới mở')+
-      '</td><td>'+(x[4]==='DS'?(x[5]?fmt(x[5],1):'?'):'–')+'</td><td><b>'+fmt(x[6],1)+'</b></td><td>'+(isFinite(p)?pc(p)+'<div class="km-thanh"><i style="width:'+Math.min(p,1)*100+'%;background:'+mau2+'"></i></div>':'–')+
-      '</td><td>'+x[7]+(can?'/'+can:'')+'</td><td class="l">'+kmKQ(x,C)+'</td><td class="l">'+esc((t.tuyen||'').slice(-4))+' · '+esc(t.nv||'')+'</td></tr>';
-    if(F.kmSku[x[1]])h+='<tr class="ct"><td class="l stk"></td><td class="l" colspan="7" style="white-space:normal">'+skuThieu(x,C)+'</td></tr>';});
-  if(!L.length)h+='<tr><td class="l" colspan="8">Không có cửa hàng nào.</td></tr>';
+    var t=D.tuyen[x[0]]||{},p=x[8]/x[5],mau=x[10]>=0?'var(--green)':(p>=td?'var(--amber)':'var(--red)');
+    h+='<tr><td class="l stk"><b>'+esc(x[2])+'</b><br><span style="font-size:12px">'+esc(x[1])+' · '+esc(x[3])+'</span></td><td><b>'+esc(x[4])+'</b></td><td>'+
+      fmt(x[5],1)+' / '+fmt(x[6],1)+' / '+fmt(x[7],1)+'</td><td><b>'+fmt(x[8],1)+'</b></td><td>'+fmt(x[9],1)+'</td><td>'+pc(p)+
+      '<div class="km-thanh"><i style="width:'+Math.min(p,1)*100+'%;background:'+mau+'"></i></div></td><td>'+(x[10]>=0?'<span class="km-ok">'+KM_MUC[x[10]]+'</span>':'–')+
+      '</td><td>'+kmThuong(x)+'</td><td class="l">'+kmThieu(x)+'</td><td>'+(x[12]>=0?KM_MUC[x[12]]:'<span class="km-thieu">Không đạt</span>')+
+      '</td><td class="l">'+esc((t.tuyen||'').slice(-4))+' · '+esc(t.nv||'')+'</td></tr>';});
+  if(!L.length)h+='<tr><td class="l" colspan="11">Không có cửa hàng nào.</td></tr>';
   h+='</tbody></table></div>';
-  if(C.ngoaiMCP&&C.ngoaiMCP.length&&!soNPP()&&!soTuyen())h+='<p class="note">'+C.ngoaiMCP.length+' mã trong danh sách không còn trong MCP hiện tại: '+esc(C.ngoaiMCP.join(', '))+'.</p>';
+  if(C.ngoaiMCP&&C.ngoaiMCP.length&&!soNPP()&&!soTuyen())h+='<p class="note">'+C.ngoaiMCP.length+' mã trong bộ chỉ tiêu không có trong MCP hiện tại (đã nghỉ hoặc chuyển tuyến ngoài HCM1).</p>';
   return h+'</section>';
 }
 var _ganLoc21=ganLoc;
 ganLoc=function(){
   _ganLoc21();
   document.querySelectorAll('[data-kml]').forEach(function(b){b.onclick=function(){F.kmL=this.dataset.kml;render();};});
+  document.querySelectorAll('[data-kmpl]').forEach(function(b){b.onclick=function(){F.kmPL=this.dataset.kmpl;render();};});
   document.querySelectorAll('[data-kmgom]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=this.dataset.kmgom;F.kmGom[k]=!F.kmGom[k];render();};});
-  document.querySelectorAll('[data-kmsku]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=this.dataset.kmsku;F.kmSku[k]=!F.kmSku[k];render();};});
   document.querySelectorAll('[data-kmt]').forEach(function(r){r.onclick=function(){var k=this.dataset.kmt;
     var on=F.tuyen[k];F.tuyen={};if(!on)F.tuyen[k]=true;render();};});
 };
