@@ -3496,6 +3496,7 @@ var _ganLoc21=ganLoc;
 ganLoc=function(){
   _ganLoc21();
   document.querySelectorAll('[data-kml]').forEach(function(b){b.onclick=function(){F.kmL=this.dataset.kml;render();};});
+  document.querySelectorAll('[data-skux]').forEach(function(b){b.onclick=function(){F.skuX=this.dataset.skux;render();};});
   document.querySelectorAll('[data-kmpl]').forEach(function(b){b.onclick=function(){F.kmPL=this.dataset.kmpl;render();};});
   document.querySelectorAll('[data-kmgom]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=this.dataset.kmgom;F.kmGom[k]=!F.kmGom[k];render();};});
   document.querySelectorAll('[data-kmt]').forEach(function(r){r.onclick=function(){var k=this.dataset.kmt;
@@ -3778,21 +3779,21 @@ function vTongKV(){
 var _vDash23=vDash;
 vDash=function(){return _vDash23()+vTongKV();};
 /* ===== 24. Chỉ số vận hành: Top loại điểm bán và Top SKUs theo đại lý ===== */
-function topThe(ten,tong,ds,cot){            /* một thẻ đại lý: ds đã xếp giảm theo dt */
-  var mx=ds.length?ds[0].dt:1,h='<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
-    '<b style="font-size:15px">'+esc(ten)+'</b><span style="color:var(--muted);font-size:12.5px">'+fmt(tong,1)+' tr</span></div>'+
-    '<div style="overflow-x:auto"><table class="tbl" style="margin-top:8px;width:100%"><thead><tr><th class="l">#</th><th class="l">'+cot[0]+'</th><th>DT (tr)</th><th>% ĐL</th><th>'+cot[1]+'</th></tr></thead><tbody>';
+function topThe(ten,tong,ds,cot){            /* một thẻ đại lý: ds đã xếp giảm theo dt; cot[3] = {ten, don, d} đổi đơn vị cột giá trị */
+  var u=cot[3]||{ten:'DT (tr)',don:'tr',d:1},mx=ds.length?ds[0].dt:1,h='<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
+    '<b style="font-size:15px">'+esc(ten)+'</b><span style="color:var(--muted);font-size:12.5px">'+fmt(tong,u.d)+' '+u.don+'</span></div>'+
+    '<div style="overflow-x:auto"><table class="tbl" style="margin-top:8px;width:100%"><thead><tr><th class="l">#</th><th class="l">'+cot[0]+'</th><th>'+u.ten+'</th><th>% ĐL</th><th>'+cot[1]+'</th></tr></thead><tbody>';
   ds.slice(0,10).forEach(function(x,i){
     h+='<tr><td class="l" style="color:var(--muted)">'+(i+1)+'</td><td class="l">'+esc(x.ten)+
       '<div style="height:4px;border-radius:2px;background:rgba(15,27,42,.08);margin-top:3px"><div style="height:100%;width:'+(x.dt/mx*100)+'%;border-radius:2px;background:#19A7E8"></div></div></td>'+
-      '<td><b>'+fmt(x.dt,1)+'</b></td><td>'+pc0(chia(x.dt,tong))+'</td><td>'+x.phu+'</td></tr>';
+      '<td><b>'+fmt(x.dt,u.d)+'</b></td><td>'+pc0(chia(x.dt,tong))+'</td><td>'+x.phu+'</td></tr>';
   });
   return h+'</tbody></table></div></div>';
 }
 function topLuoi(nhom,cot){                  /* nhom: {đại lý: {khóa: {ten,dt,...}}} → thẻ Tổng + từng đại lý */
   var tat={},ds=[];
   Object.keys(nhom).forEach(function(n){var g=nhom[n],a=[],t=0;
-    for(var k in g){a.push(g[k]);t+=g[k].dt;var o=tat[k]||(tat[k]={ten:g[k].ten,dt:0,a:0,b:{}});o.dt+=g[k].dt;o.a+=g[k].a||0;
+    for(var k in g){a.push(g[k]);t+=g[k].dt;var o=tat[k]||(tat[k]={ten:g[k].ten,dt:0,a:0,t:0,b:{}});o.dt+=g[k].dt;o.a+=g[k].a||0;o.t+=g[k].t||0;
       if(g[k].b)for(var z in g[k].b)o.b[z]=1;}
     ds.push({ten:n,t:t,a:a});});
   ds.sort(function(x,y){return y.t-x.t;});
@@ -3815,20 +3816,25 @@ function vTopLDB(){
     'DT/điểm = doanh thu chia số điểm có đơn: loại nào cao là kênh đáng mở thêm.</p>'+
     topLuoi(nhom,['Loại điểm bán','ASO · DT/điểm',function(x){return {ten:x.ten,dt:x.dt,phu:fmt(x.a)+' · '+fmt(chia(x.dt,x.a),1)};}])+'</section>';
 }
+F.skuX='dt';
 function vTopSku(){
   if(!D.skuT)return '<section class="sec"><h2>Top Skus theo đại lý</h2><div class="src warn">Chưa có số liệu Top Skus. '+
     'Trong Google Sheets chọn Tracking HCM1 → Tính lại từ dữ liệu đã có, rồi bấm Tải lại.</div></section>';
-  var ti=tiLoc(),nhom={},L=D.skuT.sp;
+  var ti=tiLoc(),nhom={},L=D.skuT.sp,coSL=D.skuT.r.some(function(x){return x[4]!==undefined;}),sl=F.skuX==='sl'&&coSL;
   D.skuT.r.forEach(function(x){
     if(!ti[x[0]])return;
     var n=(D.tuyen[x[0]]||{}).npp||'(chưa rõ)',g=nhom[n]||(nhom[n]={}),sp=L[x[1]]||[];
-    var o=g[x[1]]||(g[x[1]]={ten:tenGon(sp[1]||sp[0]),dt:0,a:0});o.dt+=x[2];o.a+=x[3];
+    var o=g[x[1]]||(g[x[1]]={ten:tenGon(sp[1]||sp[0]),dt:0,a:0,t:0});o.dt+=sl?(x[4]||0):x[2];o.t+=x[2];o.a+=x[3];
   });
   if(!Object.keys(nhom).length)return '<section class="sec"><h2>Top Skus theo đại lý</h2><div class="src">Chưa có số liệu SKU.</div></section>';
-  return '<section class="sec"><h2>Top 10 Skus theo đại lý · tháng '+esc(D.thang.slice(5)+'/'+D.thang.slice(0,4))+'</h2>'+
-    '<p class="note">Mọi SKU hàng bán, xếp theo doanh thu lũy kế tháng (không theo bộ lọc ngày); mã cũ đã gộp về mã QCM. '+
-    '% ĐL = tỷ trọng trong doanh thu hàng bán của đại lý. Cửa hàng = số điểm có mua SKU đó.</p>'+
-    topLuoi(nhom,['SKU','Cửa hàng',function(x){return {ten:x.ten,dt:x.dt,phu:fmt(x.a)};}])+'</section>';
+  function chip(k,t){return '<button class="chip'+(F.skuX===k?' on':'')+'" data-skux="'+k+'">'+t+'</button>';}
+  return '<section class="sec"><h2>Top 10 Skus toàn vùng và theo đại lý · tháng '+esc(D.thang.slice(5)+'/'+D.thang.slice(0,4))+'</h2>'+
+    '<div class="hop" style="margin-bottom:10px"><div class="hang"><div class="nhan">Xếp theo</div><div class="oloc">'+chip('dt','Doanh thu')+chip('sl','Sản lượng (gói)')+'</div></div></div>'+
+    (!coSL&&F.skuX==='sl'?'<div class="src warn">Chưa có số liệu sản lượng. Dán TangToc.gs mới rồi chọn Tính lại trên Sheet. Đang xếp theo doanh thu.</div>':'')+
+    '<p class="note">Mọi SKU hàng bán, xếp theo '+(sl?'sản lượng (số lượng lẻ, gói)':'doanh thu')+' lũy kế tháng (không theo bộ lọc ngày); mã cũ đã gộp về mã QCM. '+
+    'Thẻ đầu là toàn vùng, sau đó từng đại lý. % ĐL = tỷ trọng '+(sl?'sản lượng':'doanh thu')+' hàng bán của đại lý. Cửa hàng = số điểm có mua SKU đó.</p>'+
+    topLuoi(nhom,sl?['SKU','Cửa hàng · DT (tr)',function(x){return {ten:x.ten,dt:x.dt,phu:fmt(x.a)+' · '+fmt(x.t,1)};},{ten:'SL (gói)',don:'gói',d:0}]
+                  :['SKU','Cửa hàng',function(x){return {ten:x.ten,dt:x.dt,phu:fmt(x.a)};}])+'</section>';
 }
 var _thanhLoc24=thanhLoc;
 thanhLoc=function(){if(tab!=='tldb'&&tab!=='tsku'&&tab!=='map'&&!(tab==='posm'&&D.posmLS))return _thanhLoc24();var t0=tab;tab='ldb';try{return _thanhLoc24();}finally{tab=t0;}};   /* lọc đại lý, tuyến như Phân loại ĐB */
